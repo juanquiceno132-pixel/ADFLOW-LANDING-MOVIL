@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <!-- Paddle.js -->
+    <link rel="preconnect" href="https://cdn.paddle.com">
     <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
     <link rel="stylesheet" href="styles.css">
 </head>
@@ -19,8 +20,80 @@
     <div class="mobile-container">
 
         <!-- Imágenes de la Landing -->
-        <img src="IMAGENES/portada rr.jpg" alt="AdFlow Plan Pro" class="landing-img">
-        <img src="IMAGENES/portada 2 rr.jpg" alt="AdFlow Características" class="landing-img">
+        <img src="hero.png" alt="AdFlow Plan Pro" class="landing-img">
+        <img src="img2_top.png" alt="AdFlow Características" class="landing-img">
+
+        <!-- Contenedor del Checkout Inline -->
+        <div class="checkout-inline-section">
+            <h3 class="checkout-title">Comenzar ahora con AdFlow PRO</h3>
+            <p class="checkout-subtitle">Acceso instantáneo a todas las herramientas de IA por $39 USD al mes</p>
+            <div id="paddle-checkout-container"></div>
+            <script>
+                // Paddle Integration (Carga instantánea)
+                (function() {
+                    const PADDLE_CLIENT_TOKEN = "live_9d92e4b9499fb09000df240888e";
+                    const PRICE_ID = "pri_01knmdscw8607xb181fe0wdb2v";
+                    const container = document.getElementById('paddle-checkout-container');
+
+                    if (container) {
+                        container.innerHTML = '<div style="color:#a1a1aa; padding:40px; text-align:center;">Cargando pasarela de pago segura...</div>';
+                    }
+
+                    if (typeof Paddle !== 'undefined') {
+                        Paddle.Initialize({
+                            token: PADDLE_CLIENT_TOKEN,
+                            environment: 'production',
+                            checkout: {
+                                settings: {
+                                    variant: 'one-page',
+                                    displayMode: 'inline',
+                                    theme: 'dark',
+                                    locale: 'es'
+                                }
+                            },
+                            eventCallback: function (data) {
+                                if (data.name === "checkout.completed") {
+                                    console.log("¡Pago completado exitosamente!", data);
+                                    let email = '';
+                                    if (data.data && data.data.customer && data.data.customer.email) {
+                                        email = data.data.customer.email;
+                                    }
+                                    window.location.href = `https://www.adfloow.one/signup?email=${encodeURIComponent(email)}`;
+                                } else if (data.name === "checkout.error") {
+                                    console.error("Error de Checkout Paddle:", data);
+                                    if (container) {
+                                        container.innerHTML = '<div style="padding: 24px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 16px; text-align: center; margin-top: 20px;"><p style="color: #ef4444; font-family: sans-serif; font-size: 14px; font-weight: 600; margin-bottom: 8px;">⚠️ Error de Conexión con Paddle</p><p style="color: #a1a1aa; font-family: sans-serif; font-size: 12px; line-height: 1.6;">El checkout de Paddle no pudo iniciarse (API Blocked). Esto usualmente se debe a que la cuenta necesita completar su verificación comercial o configurar el "Default Payment Link".</p></div>';
+                                    }
+                                }
+                            }
+                        });
+
+                        try {
+                            Paddle.Checkout.open({
+                                items: [{ priceId: PRICE_ID, quantity: 1 }],
+                                settings: {
+                                    displayMode: "inline",
+                                    variant: "one-page",
+                                    frameTarget: "paddle-checkout-container",
+                                    frameInitialHeight: "450",
+                                    frameStyle: "width: 100%; min-height: 450px; background: transparent; border: none;",
+                                    theme: "dark",
+                                    locale: "es"
+                                }
+                            });
+                        } catch (e) {
+                            console.error("Failed to open checkout:", e);
+                        }
+                    } else {
+                        if (container) {
+                            container.innerHTML = '<div style="color:#ef4444; padding:20px;">No se pudo cargar el SDK de Paddle. Revisa tu conexión.</div>';
+                        }
+                    }
+                })();
+            </script>
+        </div>
+
+        <img src="img2_bottom.png" alt="AdFlow Duplica Ventas" class="landing-img">
         <img src="img1.png" alt="SaleADS.ai Hero y Plan Pro" class="landing-img">
 
         <!-- Footer con enlaces de políticas -->
@@ -34,15 +107,6 @@
             <p>&copy; 2024 AdFlow. Todos los derechos reservados.</p>
         </footer>
 
-        <!-- Espacio extra al final para que el botón fijo no tape contenido -->
-        <div class="bottom-spacer"></div>
-    </div>
-
-    <!-- Botón Flotante de Compra -->
-    <div class="sticky-cta">
-        <button class="checkout-btn" id="paddle-checkout-btn">
-            Obtener Plan PRO - $39 USD/mes
-        </button>
     </div>
 
     <!-- Firebase SDK (Modular) -->
@@ -64,38 +128,7 @@
         window.firebaseAuth = auth;
     </script>
 
-    <script>
-        // Paddle Integration
-        document.addEventListener('DOMContentLoaded', () => {
-            const PADDLE_CLIENT_TOKEN = "live_9d92e4b9499fb09000df240888e";
-            // ID real del precio de Suscripción Pro ($39/mes)
-            const PRICE_ID = "pri_01knmdscw8607xb181fe0wdb2v";
 
-            if (typeof Paddle !== 'undefined') {
-                Paddle.Environment.set('production');
-                Paddle.Initialize({
-                    token: PADDLE_CLIENT_TOKEN,
-                    eventCallback: function (data) {
-                        if (data.name === "checkout.completed") {
-                            console.log("¡Pago completado exitosamente!", data);
-                            alert("¡Pago exitoso! Bienvenido a AdFlow. Revisa tu correo electrónico para iniciar sesión.");
-                        }
-                    }
-                });
-
-                document.getElementById('paddle-checkout-btn').addEventListener('click', () => {
-                    Paddle.Checkout.open({
-                        items: [{ priceId: PRICE_ID, quantity: 1 }],
-                        settings: {
-                            displayMode: "overlay",
-                            theme: "dark",
-                            locale: "es"
-                        }
-                    });
-                });
-            }
-        });
-    </script>
 </body>
 
 </html>
