@@ -10,6 +10,26 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Meta Pixel Code -->
+    <script>
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '3368554470020324');
+        fbq('track', 'PageView');
+    </script>
+    <noscript>
+        <img height="1" width="1" style="display:none"
+        src="https://www.facebook.com/tr?id=3368554470020324&ev=PageView&noscript=1"/>
+    </noscript>
+    <!-- End Meta Pixel Code -->
+
     <!-- Paddle.js -->
     <link rel="preconnect" href="https://cdn.paddle.com">
     <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
@@ -26,13 +46,13 @@
         <!-- Contenedor del Checkout Inline -->
         <div class="checkout-inline-section">
             <h3 class="checkout-title">Comenzar ahora con AdFlow PRO</h3>
-            <p class="checkout-subtitle">Acceso instantáneo a todas las herramientas de IA por $39 USD al mes</p>
+            <p class="checkout-subtitle">Acceso instantáneo a todas las herramientas de IA por $1 USD de prueba</p>
             <div id="paddle-checkout-container"></div>
             <script>
                 // Paddle Integration (Carga instantánea)
                 (function() {
                     const PADDLE_CLIENT_TOKEN = "live_9d92e4b9499fb09000df240888e";
-                    const PRICE_ID = "pri_01knmdscw8607xb181fe0wdb2v";
+                    const PRICE_ID = "pri_01knqkexwbbte0ae10v3kyp76g";
                     const container = document.getElementById('paddle-checkout-container');
 
                     if (container) {
@@ -54,6 +74,10 @@
                             eventCallback: function (data) {
                                 if (data.name === "checkout.completed") {
                                     console.log("¡Pago completado exitosamente!", data);
+                                    // Facebook Pixel: Evento de Compra
+                                    if (typeof fbq !== 'undefined') {
+                                        fbq('track', 'Purchase', {value: 1.00, currency: 'USD'});
+                                    }
                                     let email = '';
                                     if (data.data && data.data.customer && data.data.customer.email) {
                                         email = data.data.customer.email;
@@ -67,6 +91,15 @@
                                 }
                             }
                         });
+
+                        if (typeof fbq !== 'undefined') {
+                            fbq('track', 'InitiateCheckout', {
+                                content_name: 'AdFlow Pro',
+                                content_category: 'Subscription',
+                                currency: 'USD',
+                                value: 1.00
+                            });
+                        }
 
                         try {
                             Paddle.Checkout.open({
